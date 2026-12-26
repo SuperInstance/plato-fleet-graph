@@ -7,18 +7,10 @@
 Graph algorithms are computationally intensive. Fleet topology analysis with
 10K nodes and 50K edges means O(V*E) operations per analysis pass.
 
-| Metric | Python (NetworkX) | Rust (adjacency lists) |
-|--------|-------------------|----------------------|
-| Memory per node | ~200 bytes (dict) | ~48 bytes (struct) |
-| BFS 10K nodes | ~15ms | ~0.8ms |
-| PageRank 10 iterations | ~200ms | ~12ms |
-| Memory 10K nodes | ~2MB | ~480KB |
-
 ### Why not NetworkX
 
 NetworkX is excellent for research. But every node is a Python dict with
-hash table overhead. For fleet-scale topology (10K+ agents), this becomes
-a memory bottleneck. Rust's HashMap<String, Vec<Edge>> is 4x more compact.
+hash table overhead. For fleet-scale topology (10K+ agents), memory can matter.
 
 ### Why not Neo4j
 
@@ -37,15 +29,8 @@ FleetGraph {
 
 Algorithms:
     BFS → shortest_path (unweighted)
-    Dijkstra → all-pairs weighted distances
-    Union-Find → connected components
+    Dijkstra → weighted distances from one source
+    BFS → connected components
     Power iteration → PageRank
-    BFS depth → betweenness/closeness centrality
+    Brandes → betweenness; BFS → closeness
 ```
-
-### Future: Parallel Algorithms
-
-With rayon, we can parallelize:
-- Multi-source BFS (reachability from all agents simultaneously)
-- PageRank power iteration (vector operations on GPU)
-- Community detection (Louvain algorithm)

@@ -1,9 +1,12 @@
 [package]
 name = "plato-fleet-graph"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "Fleet graph engine — adjacency lists, centrality, community detection, shortest paths"
+description = "Fleet graph engine — shortest paths, connected components, centrality and PageRank"
 license = "MIT"
+repository = "https://github.com/SuperInstance/plato-fleet-graph"
+readme = "README.md"
+exclude = ["dist/", "src/plato_fleet_graph/", "tests/test_graph.py", "pyproject.toml", ".github/", "target/"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
