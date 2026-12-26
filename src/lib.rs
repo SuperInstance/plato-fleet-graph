@@ -85,46 +85,75 @@ pub struct Component {
 /// Graph engine.
 pub struct FleetGraph {
     nodes: HashMap<String, Node>,
-    adjacency: HashMap<String, Vec<Edge>>,  // node → outgoing edges
+    adjacency: HashMap<String, Vec<Edge>>, // node → outgoing edges
     reverse_adj: HashMap<String, Vec<Edge>>, // node → incoming edges
     edge_count: usize,
 }
 
 impl FleetGraph {
     pub fn new() -> Self {
-        Self { nodes: HashMap::new(), adjacency: HashMap::new(),
-               reverse_adj: HashMap::new(), edge_count: 0 }
+        Self {
+            nodes: HashMap::new(),
+            adjacency: HashMap::new(),
+            reverse_adj: HashMap::new(),
+            edge_count: 0,
+        }
     }
 
     /// Add a node.
-    pub fn add_node(&mut self, id: &str, label: &str, node_type: NodeType,
-                    weight: f64, metadata: HashMap<String, String>) {
-        self.nodes.insert(id.to_string(), Node {
-            id: id.to_string(), label: label.to_string(), node_type, weight, metadata
-        });
+    pub fn add_node(
+        &mut self,
+        id: &str,
+        label: &str,
+        node_type: NodeType,
+        weight: f64,
+        metadata: HashMap<String, String>,
+    ) {
+        self.nodes.insert(
+            id.to_string(),
+            Node {
+                id: id.to_string(),
+                label: label.to_string(),
+                node_type,
+                weight,
+                metadata,
+            },
+        );
         self.adjacency.entry(id.to_string()).or_default();
         self.reverse_adj.entry(id.to_string()).or_default();
     }
 
     /// Add a directed edge.
     pub fn add_edge(&mut self, source: &str, target: &str, weight: f64, edge_type: &str) {
-        let edge = Edge { source: source.to_string(), target: target.to_string(),
-                         weight, edge_type: edge_type.to_string() };
-        self.adjacency.entry(source.to_string()).or_default().push(edge.clone());
-        self.reverse_adj.entry(target.to_string()).or_default().push(edge);
+        let edge = Edge {
+            source: source.to_string(),
+            target: target.to_string(),
+            weight,
+            edge_type: edge_type.to_string(),
+        };
+        self.adjacency
+            .entry(source.to_string())
+            .or_default()
+            .push(edge.clone());
+        self.reverse_adj
+            .entry(target.to_string())
+            .or_default()
+            .push(edge);
         self.edge_count += 1;
     }
 
     /// Get neighbors (outgoing).
     pub fn neighbors(&self, node_id: &str) -> Vec<String> {
-        self.adjacency.get(node_id)
+        self.adjacency
+            .get(node_id)
             .map(|edges| edges.iter().map(|e| e.target.clone()).collect())
             .unwrap_or_default()
     }
 
     /// Get incoming neighbors.
     pub fn predecessors(&self, node_id: &str) -> Vec<String> {
-        self.reverse_adj.get(node_id)
+        self.reverse_adj
+            .get(node_id)
             .map(|edges| edges.iter().map(|e| e.source.clone()).collect())
             .unwrap_or_default()
     }
@@ -132,8 +161,12 @@ impl FleetGraph {
     /// BFS shortest path (unweighted).
     pub fn shortest_path(&self, source: &str, target: &str) -> Option<GraphPath> {
         if source == target {
-            return Some(GraphPath { nodes: vec![source.to_string()], edges: vec![],
-                                   total_weight: 0.0, hops: 0 });
+            return Some(GraphPath {
+                nodes: vec![source.to_string()],
+                edges: vec![],
+                total_weight: 0.0,
+                hops: 0,
+            });
         }
         let mut visited: HashSet<String> = HashSet::new();
         let mut queue: VecDeque<(String, Vec<String>, Vec<String>, f64)> = VecDeque::new();
@@ -141,8 +174,15 @@ impl FleetGraph {
         queue.push_back((source.to_string(), vec![source.to_string()], vec![], 0.0));
 
         while let Some((current, path, edges, weight)) = queue.pop_front() {
-            for edge in self.adjacency.get(&current).unwrap_or(&vec![]) {
-                if visited.contains(&edge.target) { continue; }
+            for edge in self
+                .adjacency
+                .get(&current)
+                .map(Vec::as_slice)
+                .unwrap_or(&[])
+            {
+                if visited.contains(&edge.target) {
+                    continue;
+                }
                 let mut new_path = path.clone();
                 new_path.push(edge.target.clone());
                 let mut new_edges = edges.clone();
@@ -150,8 +190,12 @@ impl FleetGraph {
                 let new_weight = weight + edge.weight;
                 if edge.target == target {
                     let hops = new_path.len() - 1;
-                    return Some(GraphPath { nodes: new_path, edges: new_edges,
-                                           total_weight: new_weight, hops });
+                    return Some(GraphPath {
+                        nodes: new_path,
+                        edges: new_edges,
+                        total_weight: new_weight,
+                        hops,
+                    });
                 }
                 visited.insert(edge.target.clone());
                 queue.push_back((edge.target.clone(), new_path, new_edges, new_weight));
@@ -162,8 +206,8 @@ impl FleetGraph {
 
     /// All-pairs shortest paths from a source (Dijkstra).
     pub fn dijkstra(&self, source: &str) -> HashMap<String, (f64, Vec<String>)> {
-        use std::collections::BinaryHeap;
         use std::cmp::Ordering;
+        use std::collections::BinaryHeap;
 
         #[derive(PartialEq)]
         struct MinDist(f64, String);
@@ -176,7 +220,9 @@ impl FleetGraph {
             }
         }
         impl PartialOrd for MinDist {
-            fn partial_cmp(&self, other: &Self) -> Option<Ordering> { Some(self.cmp(other)) }
+            fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+                Some(self.cmp(other))
+            }
         }
 
         let mut dist: HashMap<String, f64> = HashMap::new();
@@ -187,8 +233,10 @@ impl FleetGraph {
         heap.push(MinDist(0.0, source.to_string()));
 
         while let Some(MinDist(d, u)) = heap.pop() {
-            if d > *dist.get(&u).unwrap_or(&f64::INFINITY) { continue; }
-            for edge in self.adjacency.get(&u).unwrap_or(&vec![]) {
+            if d > *dist.get(&u).unwrap_or(&f64::INFINITY) {
+                continue;
+            }
+            for edge in self.adjacency.get(&u).map(Vec::as_slice).unwrap_or(&[]) {
                 let new_dist = d + edge.weight;
                 if new_dist < *dist.get(&edge.target).unwrap_or(&f64::INFINITY) {
                     dist.insert(edge.target.clone(), new_dist);
@@ -200,7 +248,7 @@ impl FleetGraph {
 
         // Reconstruct paths
         let mut results = HashMap::new();
-        for (node, _) in &dist {
+        for node in dist.keys() {
             let mut path = vec![node.clone()];
             let mut current = node.clone();
             while let Some(p) = prev.get(&current) {
@@ -220,7 +268,9 @@ impl FleetGraph {
         let mut comp_id = 0;
 
         for node_id in self.nodes.keys() {
-            if visited.contains(node_id) { continue; }
+            if visited.contains(node_id) {
+                continue;
+            }
             let mut component = Vec::new();
             let mut queue = VecDeque::new();
             queue.push_back(node_id.clone());
@@ -241,10 +291,14 @@ impl FleetGraph {
                     }
                 }
             }
-            components.push(Component { id: comp_id, size: component.len(), nodes: component });
+            components.push(Component {
+                id: comp_id,
+                size: component.len(),
+                nodes: component,
+            });
             comp_id += 1;
         }
-        components.sort_by(|a, b| b.size.cmp(&a.size));
+        components.sort_by_key(|c| std::cmp::Reverse(c.size));
         components
     }
 
@@ -257,37 +311,70 @@ impl FleetGraph {
         let reachable = self.bfs_reachable_count(node_id);
         let total = self.nodes.len();
         let betweenness = if total > 2 {
-            (reachable as f64 - 1.0) * (total as f64 - reachable as f64 - 1.0) / ((total as f64 - 1.0) * (total as f64 - 2.0))
-        } else { 0.0 };
+            (reachable as f64 - 1.0) * (total as f64 - reachable as f64 - 1.0)
+                / ((total as f64 - 1.0) * (total as f64 - 2.0))
+        } else {
+            0.0
+        };
         // Closeness: 1 / avg_distance (approximate using BFS depth)
         let closeness = if reachable > 0 && total > 1 {
             (reachable as f64) / (total as f64 - 1.0)
-        } else { 0.0 };
-        Centrality { degree, in_degree: inn, out_degree: out,
-                     betweenness, closeness, pagerank: 0.0 }
+        } else {
+            0.0
+        };
+        Centrality {
+            degree,
+            in_degree: inn,
+            out_degree: out,
+            betweenness,
+            closeness,
+            pagerank: 0.0,
+        }
     }
 
     /// PageRank (simplified power iteration).
     pub fn pagerank(&self, iterations: usize, damping: f64) -> HashMap<String, f64> {
         let n = self.nodes.len() as f64;
-        if n == 0.0 { return HashMap::new(); }
+        if n == 0.0 {
+            return HashMap::new();
+        }
 
-        let mut rank: HashMap<String, f64> = self.nodes.keys()
-            .map(|k| (k.clone(), 1.0 / n)).collect();
+        let mut rank: HashMap<String, f64> =
+            self.nodes.keys().map(|k| (k.clone(), 1.0 / n)).collect();
 
-        let empty = Vec::new();
         for _ in 0..iterations {
-            let mut new_rank: HashMap<String, f64> = HashMap::new();
+            // Every registered node keeps a slot, so nodes without incoming
+            // edges are not dropped from the ranking.
+            let mut new_rank: HashMap<String, f64> =
+                self.nodes.keys().map(|k| (k.clone(), 0.0)).collect();
+
+            // Dangling nodes (no outgoing edges) leak their rank evenly
+            // across the whole graph.
+            let dangling_mass: f64 = self
+                .nodes
+                .keys()
+                .filter(|id| self.adjacency.get(*id).is_none_or(|edges| edges.is_empty()))
+                .map(|id| rank.get(id).copied().unwrap_or(0.0))
+                .sum();
+
             for node_id in self.nodes.keys() {
-                let out_edges = self.adjacency.get(node_id).unwrap_or(&empty);
-                if out_edges.is_empty() { continue; }
-                let share = rank[node_id] / out_edges.len() as f64;
+                let out_edges = self
+                    .adjacency
+                    .get(node_id)
+                    .map(Vec::as_slice)
+                    .unwrap_or(&[]);
+                if out_edges.is_empty() {
+                    continue;
+                }
+                let share = rank.get(node_id).copied().unwrap_or(0.0) / out_edges.len() as f64;
                 for edge in out_edges {
-                    *new_rank.entry(edge.target.clone()).or_insert(0.0) += share;
+                    if let Some(slot) = new_rank.get_mut(&edge.target) {
+                        *slot += share;
+                    }
                 }
             }
-            for (_k, v) in new_rank.iter_mut() {
-                *v = damping * *v + (1.0 - damping) / n;
+            for v in new_rank.values_mut() {
+                *v = damping * (*v + dangling_mass / n) + (1.0 - damping) / n;
             }
             rank = new_rank;
         }
@@ -296,7 +383,10 @@ impl FleetGraph {
 
     /// Nodes by type.
     pub fn nodes_by_type(&self, node_type: &NodeType) -> Vec<&Node> {
-        self.nodes.values().filter(|n| &n.node_type == node_type).collect()
+        self.nodes
+            .values()
+            .filter(|n| &n.node_type == node_type)
+            .collect()
     }
 
     /// Subgraph induced by a set of nodes.
@@ -304,8 +394,13 @@ impl FleetGraph {
         let mut sub = FleetGraph::new();
         for id in node_ids {
             if let Some(node) = self.nodes.get(id) {
-                sub.add_node(&node.id, &node.label, node.node_type.clone(),
-                           node.weight, node.metadata.clone());
+                sub.add_node(
+                    &node.id,
+                    &node.label,
+                    node.node_type.clone(),
+                    node.weight,
+                    node.metadata.clone(),
+                );
             }
         }
         for id in node_ids {
@@ -345,10 +440,24 @@ impl FleetGraph {
             degree_sum += c.degree;
             max_degree = max_degree.max(c.degree);
         }
-        GraphStats { nodes: self.nodes.len(), edges: self.edge_count,
-                    components: components.len(), largest_component: components.first().map(|c| c.size).unwrap_or(0),
-                    avg_degree: if self.nodes.is_empty() { 0.0 } else { degree_sum as f64 / self.nodes.len() as f64 },
-                    max_degree }
+        GraphStats {
+            nodes: self.nodes.len(),
+            edges: self.edge_count,
+            components: components.len(),
+            largest_component: components.first().map(|c| c.size).unwrap_or(0),
+            avg_degree: if self.nodes.is_empty() {
+                0.0
+            } else {
+                degree_sum as f64 / self.nodes.len() as f64
+            },
+            max_degree,
+        }
+    }
+}
+
+impl Default for FleetGraph {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -425,5 +534,101 @@ mod tests {
         let ids = HashSet::from(["a".to_string(), "b".to_string()]);
         let sub = g.subgraph(&ids);
         assert_eq!(sub.nodes.len(), 2);
+    }
+
+    #[test]
+    fn test_pagerank_keeps_every_node_and_sums_to_one() {
+        let g = setup_graph();
+        let pr = g.pagerank(20, 0.85);
+        assert_eq!(pr.len(), 4);
+        let total: f64 = pr.values().sum();
+        assert!(
+            (total - 1.0).abs() < 1e-9,
+            "pagerank should sum to 1, got {total}"
+        );
+    }
+
+    #[test]
+    fn test_pagerank_isolated_node_keeps_positive_rank() {
+        let mut g = FleetGraph::new();
+        g.add_node("solo", "Solo", NodeType::Agent, 1.0, HashMap::new());
+        let pr = g.pagerank(5, 0.85);
+        assert!(pr.contains_key("solo"));
+        assert!(pr["solo"] > 0.0);
+    }
+
+    #[test]
+    fn test_predecessors() {
+        let g = setup_graph();
+        assert_eq!(g.predecessors("c"), vec!["b".to_string(), "a".to_string()]);
+        assert!(g.predecessors("a").is_empty());
+    }
+
+    #[test]
+    fn test_shortest_path_returns_none_when_unreachable() {
+        let g = setup_graph();
+        assert!(g.shortest_path("d", "a").is_none());
+    }
+
+    #[test]
+    fn test_shortest_path_to_self_is_empty() {
+        let g = setup_graph();
+        let path = g.shortest_path("a", "a").unwrap();
+        assert_eq!(path.hops, 0);
+        assert_eq!(path.nodes, vec!["a".to_string()]);
+    }
+
+    #[test]
+    fn test_dijkstra_finds_cheapest_path() {
+        let mut g = FleetGraph::new();
+        g.add_node("a", "A", NodeType::Agent, 1.0, HashMap::new());
+        g.add_node("b", "B", NodeType::Agent, 1.0, HashMap::new());
+        g.add_node("c", "C", NodeType::Agent, 1.0, HashMap::new());
+        g.add_edge("a", "b", 5.0, "depends_on");
+        g.add_edge("b", "c", 1.0, "depends_on");
+        g.add_edge("a", "c", 10.0, "depends_on");
+        let dist = g.dijkstra("a");
+        assert!((dist["c"].0 - 6.0).abs() < 1e-9);
+        assert_eq!(
+            dist["c"].1,
+            vec!["a".to_string(), "b".to_string(), "c".to_string()]
+        );
+    }
+
+    #[test]
+    fn test_stats() {
+        let g = setup_graph();
+        let stats = g.stats();
+        assert_eq!(stats.nodes, 4);
+        assert_eq!(stats.edges, 4);
+        assert_eq!(stats.components, 1);
+        assert_eq!(stats.largest_component, 4);
+        assert_eq!(stats.max_degree, 3);
+        assert!((stats.avg_degree - 2.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn test_default_graph_is_empty() {
+        let g = FleetGraph::default();
+        assert_eq!(g.stats().nodes, 0);
+        assert_eq!(g.stats().edges, 0);
+        assert!(g.pagerank(5, 0.85).is_empty());
+    }
+
+    #[test]
+    fn test_nodes_by_type() {
+        let g = setup_graph();
+        let agents = g.nodes_by_type(&NodeType::Agent);
+        assert_eq!(agents.len(), 2);
+        let rooms = g.nodes_by_type(&NodeType::Room);
+        assert_eq!(rooms.len(), 1);
+    }
+
+    #[test]
+    fn test_subgraph_drops_edges_leaving_the_set() {
+        let g = setup_graph();
+        let ids = HashSet::from(["a".to_string(), "b".to_string()]);
+        let sub = g.subgraph(&ids);
+        assert_eq!(sub.stats().edges, 1);
     }
 }
