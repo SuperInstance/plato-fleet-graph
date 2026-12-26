@@ -562,10 +562,14 @@ mod tests {
 
     fn setup_graph() -> FleetGraph {
         let mut g = FleetGraph::new();
-        g.add_node("a", "Agent A", NodeType::Agent, 1.0, HashMap::new()).unwrap();
-        g.add_node("b", "Agent B", NodeType::Agent, 1.0, HashMap::new()).unwrap();
-        g.add_node("c", "Room C", NodeType::Room, 1.0, HashMap::new()).unwrap();
-        g.add_node("d", "Crate D", NodeType::Crate, 1.0, HashMap::new()).unwrap();
+        g.add_node("a", "Agent A", NodeType::Agent, 1.0, HashMap::new())
+            .unwrap();
+        g.add_node("b", "Agent B", NodeType::Agent, 1.0, HashMap::new())
+            .unwrap();
+        g.add_node("c", "Room C", NodeType::Room, 1.0, HashMap::new())
+            .unwrap();
+        g.add_node("d", "Crate D", NodeType::Crate, 1.0, HashMap::new())
+            .unwrap();
         g.add_edge("a", "b", 1.0, "communicates").unwrap();
         g.add_edge("b", "c", 1.0, "belongs_to").unwrap();
         g.add_edge("c", "d", 1.0, "contains").unwrap();
@@ -636,7 +640,8 @@ mod tests {
     #[test]
     fn test_pagerank_isolated_node_keeps_positive_rank() {
         let mut g = FleetGraph::new();
-        g.add_node("solo", "Solo", NodeType::Agent, 1.0, HashMap::new()).unwrap();
+        g.add_node("solo", "Solo", NodeType::Agent, 1.0, HashMap::new())
+            .unwrap();
         let pr = g.pagerank(5, 0.85).unwrap();
         assert!(pr.contains_key("solo"));
         assert!(pr["solo"] > 0.0);
@@ -666,9 +671,12 @@ mod tests {
     #[test]
     fn test_dijkstra_finds_cheapest_path() {
         let mut g = FleetGraph::new();
-        g.add_node("a", "A", NodeType::Agent, 1.0, HashMap::new()).unwrap();
-        g.add_node("b", "B", NodeType::Agent, 1.0, HashMap::new()).unwrap();
-        g.add_node("c", "C", NodeType::Agent, 1.0, HashMap::new()).unwrap();
+        g.add_node("a", "A", NodeType::Agent, 1.0, HashMap::new())
+            .unwrap();
+        g.add_node("b", "B", NodeType::Agent, 1.0, HashMap::new())
+            .unwrap();
+        g.add_node("c", "C", NodeType::Agent, 1.0, HashMap::new())
+            .unwrap();
         g.add_edge("a", "b", 5.0, "depends_on").unwrap();
         g.add_edge("b", "c", 1.0, "depends_on").unwrap();
         g.add_edge("a", "c", 10.0, "depends_on").unwrap();

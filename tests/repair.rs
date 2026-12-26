@@ -9,7 +9,8 @@ fn graph(n: usize, edges: &[(usize, usize)]) -> FleetGraph {
             .unwrap();
     }
     for &(a, b) in edges {
-        g.add_edge(&a.to_string(), &b.to_string(), 1.0, "x").unwrap();
+        g.add_edge(&a.to_string(), &b.to_string(), 1.0, "x")
+            .unwrap();
     }
     g
 }
