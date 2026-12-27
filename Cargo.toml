@@ -8,6 +8,10 @@ repository = "https://github.com/SuperInstance/plato-fleet-graph"
 readme = "README.md"
 exclude = ["dist/", "src/plato_fleet_graph/", "tests/test_graph.py", "pyproject.toml", ".github/", "target/"]
 
+homepage = "https://github.com/SuperInstance/plato-fleet-graph"
+documentation = "https://docs.rs/plato-fleet-graph"
+keywords = ["plato", "fleet", "graph", "math", "algorithms"]
+categories = ["mathematics", "algorithms"]
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
