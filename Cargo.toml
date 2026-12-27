@@ -1,6 +1,6 @@
 [package]
 name = "plato-fleet-graph"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "Fleet graph engine — shortest paths, connected components, centrality and PageRank"
 license = "MIT"
